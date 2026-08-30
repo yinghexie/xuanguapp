@@ -390,10 +390,9 @@ function StockListPanel({ title, subtitle, accentColor, icon: Icon, count, stock
             </tr>
           </thead>
           <tbody>
-            {sorted.map((stock) => (
-              <>
+            {sorted.map((stock) => [
                 <tr
-                  key={stock.code}
+                  key={`${stock.code}-main`}
                   onClick={() => toggleExpand(stock.code)}
                   className="cursor-pointer border-t border-border/30 transition-colors hover:bg-[hsl(42_90%_58%)]/5"
                 >
@@ -490,9 +489,9 @@ function StockListPanel({ title, subtitle, accentColor, icon: Icon, count, stock
                       />
                     </span>
                   </td>
-                </tr>
-                {expandedRows.has(stock.code) && (
-                <tr className="bg-muted/20">
+                </tr>,
+                expandedRows.has(stock.code) &&
+                  <tr key={`${stock.code}-expand`} className="bg-muted/20">
                   <td colSpan={type === 'success' ? 10 : 12} className="px-3 py-2.5">
                       <div className="pl-4">
                         <div className="mb-1.5 flex items-center gap-2">
@@ -696,9 +695,7 @@ function StockListPanel({ title, subtitle, accentColor, icon: Icon, count, stock
                       </div>
                     </td>
                   </tr>
-                )}
-              </>
-            ))}
+              ])}
           </tbody>
         </table>
       </div>

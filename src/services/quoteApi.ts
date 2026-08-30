@@ -89,7 +89,7 @@ interface EastmoneyZTPoolResp {
 
 export async function fetchEastmoneyZTPool(date: string): Promise<EastmoneyZTPoolResp['data'] | null> {
   const PAGE_SIZE = 200;
-  const baseUrl = `https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&pagesize=${PAGE_SIZE}&sort=fbt%3Aasc&date=${date}`;
+  const baseUrl = `/api/eastmoney/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&pagesize=${PAGE_SIZE}&sort=fbt%3Aasc&date=${date}`;
   try {
     let pageIndex = 0;
     let allPool: EastmoneyZTPoolItem[] = [];
@@ -144,7 +144,7 @@ interface EastmoneyZBPoolResp {
 
 export async function fetchEastmoneyZBPool(date: string): Promise<EastmoneyZBPoolResp['data'] | null> {
   const PAGE_SIZE = 200;
-  const baseUrl = `https://push2ex.eastmoney.com/getTopicZBPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&pagesize=${PAGE_SIZE}&sort=amount%3Adesc&date=${date}`;
+  const baseUrl = `/api/eastmoney/getTopicZBPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&pagesize=${PAGE_SIZE}&sort=amount%3Adesc&date=${date}`;
   try {
     let pageIndex = 0;
     let allPool: EastmoneyZBPoolItem[] = [];
@@ -195,7 +195,7 @@ export async function fetchEastmoneyDTPool(date: string): Promise<(EastmoneyDTPo
   // 严禁使用 sort=fbt:asc —— 跌停股的 fbt（封板时间）字段可能为空，
   // 会导致接口返回 tc=正确总数 但 pool=[] 空数组，跌停数显示为 0
   // dpt 参数必须为 wz.ztzt（与涨停池/炸板池一致），错误的 wz.dtzt 会返回 data:null
-  const baseUrl = `https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&pagesize=${PAGE_SIZE}&sort=fund%3Adesc&date=${date}`;
+  const baseUrl = `/api/eastmoney/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&pagesize=${PAGE_SIZE}&sort=fund%3Adesc&date=${date}`;
   try {
     let pageIndex = 0;
     let allPool: EastmoneyDTPoolItem[] = [];
@@ -252,7 +252,7 @@ export interface UlistIndexItem {
 }
 
 async function fetchEastmoneyUlist(secids: string[]): Promise<UlistIndexItem[]> {
-  const url = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&fields=f2,f3,f12,f14,f104,f105,f106,f6&secids=${secids.join(',')}`;
+  const url = `/api/em/api/qt/ulist.np/get?fltt=2&fields=f2,f3,f12,f14,f104,f105,f106,f6&secids=${secids.join(',')}`;
   try {
     const res = await fetch(url);
     const json = await res.json();
@@ -295,7 +295,7 @@ export async function fetchBatchQuotes(codes: string[]): Promise<BatchQuoteItem[
     if (/^[69]/.test(clean)) return `1.${clean}`; // 沪市
     return `0.${clean}`; // 深市
   });
-  const url = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&fields=f2,f3,f4,f6,f12,f14&secids=${secids.join(',')}`;
+  const url = `/api/em/api/qt/ulist.np/get?fltt=2&fields=f2,f3,f4,f6,f12,f14&secids=${secids.join(',')}`;
   try {
     const res = await fetch(url);
     const json = await res.json();
@@ -616,7 +616,7 @@ export async function fetchSentimentToday(): Promise<{ data: ISentimentDay; debu
             f104: x.f104, f105: x.f105, f106: x.f106,
             f6: (x.f6 / 100000000).toFixed(2) + '亿',
           })),
-          sourceUrl: 'https://push2.eastmoney.com/api/qt/ulist.np/get',
+          sourceUrl: '/api/em/api/qt/ulist.np/get',
           upCountCalc: `上证${shUp} + 深证${szUp} + 科创板${kcUp} = ${upCount}`,
           downCountCalc: `上证${shDown} + 深证${szDown} + 科创板${kcDown} = ${downCount}`,
         };
@@ -818,9 +818,9 @@ export async function fetchSentimentToday(): Promise<{ data: ISentimentDay; debu
 
       const debug: SentimentDebugInfo = {
         updateTime: new Date().toLocaleString('zh-CN', { hour12: false }),
-        ztPool: { total: limitUpCount, sourceUrl: 'https://push2ex.eastmoney.com/getTopicZTPool' },
-        dtPool: { total: limitDownCount, sourceUrl: 'https://push2ex.eastmoney.com/getTopicDTPool', rawTc: dtData?.rawTc, poolLength: dtData?.poolLength, requestUrl: dtData?.requestUrl },
-        zbPool: { total: friedCount, sourceUrl: 'https://push2ex.eastmoney.com/getTopicZBPool' },
+        ztPool: { total: limitUpCount, sourceUrl: '/api/eastmoney/getTopicZTPool' },
+        dtPool: { total: limitDownCount, sourceUrl: '/api/eastmoney/getTopicDTPool', rawTc: dtData?.rawTc, poolLength: dtData?.poolLength, requestUrl: dtData?.requestUrl },
+        zbPool: { total: friedCount, sourceUrl: '/api/eastmoney/getTopicZBPool' },
         ulist: ulistDebug,
         turnover: turnoverDebug,
         promotion: promotionDebug,
@@ -1356,7 +1356,7 @@ export async function fetchHistoryFriedBoardRate(date: string): Promise<number |
 
 // ========== 历史沪指涨跌幅（按日期）==========
 // 通过新浪上证指数日K线数据计算目标日期涨跌幅
-// 接口：https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol=sh000001&scale=240&ma=no&datalen=30
+// 接口：/api/sina/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol=sh000001&scale=240&ma=no&datalen=30
 // 涨跌幅 = (当日close - 前一日close) / 前一日close * 100
 export async function fetchHistoryShIndexChange(date: string): Promise<number | null> {
   return cachedFetch(`history_shidx_${date}`, async () => {
@@ -1366,7 +1366,7 @@ export async function fetchHistoryShIndexChange(date: string): Promise<number | 
         : date;
 
       // 拉取近60天K线，保证目标日及前一交易日都在范围内
-      const url = 'https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol=sh000001&scale=240&ma=no&datalen=60';
+      const url = '/api/sina/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol=sh000001&scale=240&ma=no&datalen=60';
       const res = await fetch(url);
       const text = await res.text();
       const data = JSON.parse(text) as Array<{ day: string; open: string; high: string; low: string; close: string; volume: string }>;
@@ -1416,7 +1416,7 @@ export async function fetchHistoryIndustryList(date: string): Promise<IndustryIt
 export async function fetchIndustryList(): Promise<IndustryItem[]> {
   return cachedFetch('industry_list', async () => {
     // 东方财富行业板块列表
-    const url = 'https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=100&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2&fields=f2,f3,f4,f12,f14';
+    const url = '/api/em/api/qt/clist/get?pn=1&pz=100&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2&fields=f2,f3,f4,f12,f14';
     try {
       const res = await fetch(url);
       const json = await res.json();
@@ -2019,14 +2019,14 @@ export async function fetchWeakToStrongPrediction(
       }
 
       const matchAny = path1 || path2;
-      const strengthenType: PredictedStock['strengthenType'] = path2 ? 'high_position_fried' : 'bad_board';
+      const strengthenType: PredictedStock['strengthenType'] = path1 ? 'bad_board' : 'high_position_fried';
 
       log.steps.push({
         check: 'T-1 日满足弱转强前置条件',
         result: matchAny
           ? path1 && path2
-            ? `✓ 同时满足烂板+高位炸板（连板${highConsecBoards + 1}板≥5板），优先归类为高位炸板转强`
-            : `✓ ${path2 ? `高位炸板（连板${highConsecBoards + 1}板）` : '烂板'}形态`
+            ? `✓ 同时满足烂板+高位炸板（连板${highConsecBoards + 1}板≥5板），优先归类为烂板转强`
+            : `✓ ${path1 ? '烂板' : `高位炸板（连板${highConsecBoards + 1}板）`}形态`
           : '✗ 既非烂板也非高位炸板',
         pass: matchAny,
       });
@@ -2123,12 +2123,12 @@ export async function fetchWeakToStrongPrediction(
       }
 
       // 昨日前置形态对应的数据项（烂板用涨停池item，高位炸板用炸板池item）
-      const openBoardCount = path2 ? zbItem!.zbc : yItem!.zbc;
+      const openBoardCount = path1 ? (yItem?.zbc ?? 0) : (zbItem?.zbc ?? 0);
 
-      // 判定烂板类型（高位炸板统一归为 failed_close 类型，因为收盘未封住）
-      const badBoardType: PredictedStock['badBoardType'] = path2
-        ? 'failed_close'
-        : classifyWeakToStrongBadBoardType(yItem!);
+      // 判定烂板类型：path1优先用涨停池数据，path2用炸板池涨跌幅判断
+      const badBoardType: PredictedStock['badBoardType'] = path1
+        ? classifyWeakToStrongBadBoardType(yItem!)
+        : (zbItem && zbItem.zdp >= 9.8 ? 'repeated_open' : 'failed_close');
 
       // 计算满足的预测条件
       const conditions: PredictCondition[] = [];
@@ -4640,6 +4640,7 @@ export function useFetchData<T>(
       setData(result);
       setLastUpdate(new Date());
     } catch (e) {
+      console.error('[useFetchData] 请求失败:', e);
       setError(e instanceof Error ? e.message : '获取数据失败');
     } finally {
       setLoading(false);

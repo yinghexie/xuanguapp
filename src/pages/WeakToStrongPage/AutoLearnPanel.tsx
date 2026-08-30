@@ -184,7 +184,7 @@ export default function AutoLearnPanel({ stock, riskResult, onRecalcRisk }: Auto
   const negativeCases = cases.filter((c) => c.label === 'negative');
 
   const total = cases.length;
-  const hasEnoughSamples = positiveCases.length >= 3 || negativeCases.length >= 3;
+  const hasEnoughSamples = positiveCases.length >= 1 || negativeCases.length >= 1;
 
   return (
     <TooltipProvider delayDuration={200}>
